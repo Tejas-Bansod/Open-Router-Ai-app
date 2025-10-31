@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TejasBot</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+ <div class="chat-container">
+    <h1>🤖 TejasBot - AI Assistant</h1>
+    <div class="suggestions">
+      <button class="suggestion-btn">Who is Tejas?</button>
+      <button class="suggestion-btn">What are his skills?</button>
+      <button class="suggestion-btn">Tell me a joke</button>
+      <button class="suggestion-btn">Is Tejas open for work?</button>
+    </div>
+    <div id="chat-box"></div>
+    <form id="chat-form">
+      <input type="text" id="user-input" placeholder="Ask something about Tejas..." required />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('user-input');
+    const chatBox = document.getElementById('chat-box');
+    const suggestionButtons = document.querySelectorAll('.suggestion-btn');
+
+    // Initial greeting
+    window.onload = () => {
+      animateMessage('🤖 TejasBot', "Hello! I'm TejasBot. 👋\nWhat's your name?");
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = input.value;
+      appendMessage('🧑 You', message);
+      input.value = '';
+
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await res.json();
+      animateMessage('🤖 TejasBot', data.reply);
+    });
+
+    suggestionButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        input.value = button.textContent;
+        form.dispatchEvent(new Event('submit'));
+      });
+    });
+
+    function appendMessage(sender, message) {
+      const msgElem = document.createElement('div');
+      msgElem.classList.add('message');
+      msgElem.innerHTML = `<strong>${sender}:</strong> ${message}`;
+      chatBox.appendChild(msgElem);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function animateMessage(sender, text) {
+      const msgElem = document.createElement('div');
+      msgElem.classList.add('message');
+      const label = `<strong>${sender}:</strong> `;
+      const span = document.createElement('span');
+      msgElem.innerHTML = label;
+      msgElem.appendChild(span);
+      chatBox.appendChild(msgElem);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      let i = 0;
+      function typeNextChar() {
+        if (i < text.length) {
+          span.textContent += text.charAt(i);
+          i++;
+          chatBox.scrollTop = chatBox.scrollHeight;
+          gsap.delayedCall(0.015, typeNextChar);
+        }
+      }
+      typeNextChar();
+    }
+  </script>
+</body>
+</html>
