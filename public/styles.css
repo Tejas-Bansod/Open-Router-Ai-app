@@ -9,6 +9,9 @@
       height: 100vh;
     }
 
+    .container {
+      display: flex;}
+      
     .chat-container {
       background: #ffffff;
       width: 420px;
